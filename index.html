@@ -183,8 +183,11 @@ body.kpo .wrap{padding-bottom:360px}
       <p class="hint">Kategori terpilih otomatis dari catatan. Ketuk untuk mengganti.</p>
       <label>Kategori</label><div class="chips" id="tK"></div>
       <label id="tAL">Sumber dana</label><div class="chips" id="tA"></div>
-      <div id="admWrap"><label for="tOAdm">Biaya admin (Rp, kalau ada)</label><input id="tOAdm" inputmode="numeric" placeholder="0">
-      <p class="hint">Misalnya admin bayar tagihan listrik/air. Dicatat terpisah sebagai "Biaya admin bank" dari sumber dana yang sama.</p></div>
+      <div id="admWrap"><div class="row2">
+        <div><label for="tOAdm">Biaya admin (opsional)</label><input id="tOAdm" inputmode="numeric" placeholder="0"></div>
+        <div><label for="tOTip">Tip (opsional)</label><input id="tOTip" inputmode="numeric" placeholder="0"></div>
+      </div>
+      <p class="hint">Isi kalau ada. Dicatat terpisah sebagai "Biaya admin bank" dan "Tip" dari sumber dana yang sama.</p></div>
     </div>
     <div id="invWrap" hidden>
       <label>Jenis investasi</label><div class="chips" id="tIJ"></div>
@@ -538,7 +541,7 @@ function show(v){view=v;document.querySelectorAll('nav button').forEach(b=>b.set
 /* ---------- catat ---------- */
 let fT='out',fK='',fKman=false,fM='Tunai',editId=null,fA='',fFrom='',fTo='',fIJ='emas';
 const IJ=[['emas','Logam mulia'],['perhiasan','Perhiasan emas'],['invest','Deposito / investasi lain']];
-$('tD').value=today();fmtIn($('tN'));fmtIn($('tAdm'));fmtIn($('tOAdm'));
+$('tD').value=today();fmtIn($('tN'));fmtIn($('tAdm'));fmtIn($('tOAdm'));fmtIn($('tOTip'));
 const akChips=(sel,attr,skip)=>K.akun.filter(a=>a.id!==skip).map(a=>{const v=saldo(a.id);return `<button type="button" class="chip${a.id===sel?' on':''}" data-${attr}="${esc(a.id)}">${esc(a.nm)} <small class="${v<0?'neg':''}">${sh(v)}</small></button>`}).join('')||'<span class="hint">Tambahkan rekening di tab Dompet.</span>';
 function guess(){if(fKman||fT==='tf'||fT==='inv')return;const c=' '+$('tC').value.toLowerCase()+' ';
   let hit=null,best=0;KAT[fT].forEach(([n,w])=>{if(!w)return;const sc=w.split(' ').filter(x=>c.includes(x.length<4?' '+x+' ':x)).length;if(sc>best){best=sc;hit=n}});fK=hit||'';drawChips()}
@@ -562,7 +565,7 @@ $('tSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;fT=b.datas
 $('tK').onclick=e=>{const b=e.target.closest('button');if(!b)return;fK=b.dataset.k;fKman=true;drawChips()};
 
 $('tC').oninput=guess;$('tD').onchange=()=>{$('tX').checked=($('tD').value||today())<today();render()};
-function resetTx(){$('tOAdm').value='';$('tIG').value='';$('tIZ').checked=true;if(fT==='inv')fT='out';$('tX').checked=($('tD').value||today())<today();editId=null;$('tN').value='';$('tC').value='';$('tAdm').value='';fFrom='';fTo='';if(fT==='tf')fT='out';fKman=false;fK='';$('fTxH').textContent='Catat transaksi';$('tCancel').hidden=true;$('fTx').classList.remove('edit-on');drawChips()}
+function resetTx(){$('tOAdm').value='';$('tOTip').value='';$('tIG').value='';$('tIZ').checked=true;if(fT==='inv')fT='out';$('tX').checked=($('tD').value||today())<today();editId=null;$('tN').value='';$('tC').value='';$('tAdm').value='';fFrom='';fTo='';if(fT==='tf')fT='out';fKman=false;fK='';$('fTxH').textContent='Catat transaksi';$('tCancel').hidden=true;$('fTx').classList.remove('edit-on');drawChips()}
 $('tCancel').onclick=resetTx;
 function removeTx(id){const root=(allTx().find(x=>x.id===id)||{}).ln||id;
   Object.keys(K.tx).forEach(m=>{K.tx[m]=K.tx[m].filter(x=>x.id!==root&&x.ln!==root);if(!K.tx[m].length)delete K.tx[m]})}
@@ -577,16 +580,17 @@ $('fTx').onsubmit=e=>{e.preventDefault();const n=num($('tN').value);if(!n){$('tN
     if(adm)add.push({id:id+'-adm',d,t:'out',n:adm,k:'Biaya admin bank',m:'Transfer bank',a:fFrom,c:'Biaya admin pindah dana',ln:id});
     msg=(editId?'Pemindahan diubah: ':'Dipindah ')+rp(n)+' '+akn(fFrom)+' → '+akn(fTo);chk=fFrom}
   else{if(!fA){toast('Pilih sumber dana dulu',true);return}
-    const ak=K.akun.find(a=>a.id===fA),mm=ak?AM[ak.j]||'':fM,oadm=fT==='out'?num($('tOAdm').value):0;add.push({id,d,t:fT,n,k:fK||'Lainnya',m:mm,a:fA,c});
+    const ak=K.akun.find(a=>a.id===fA),mm=ak?AM[ak.j]||'':fM,oadm=fT==='out'?num($('tOAdm').value):0,otip=fT==='out'?num($('tOTip').value):0;add.push({id,d,t:fT,n,k:fK||'Lainnya',m:mm,a:fA,c});
     if(oadm)add.push({id:id+'-adm',d,t:'out',n:oadm,k:'Biaya admin bank',m:mm,a:fA,c:'Biaya admin '+(c||fK||'pembayaran'),ln:id});
-    msg=(editId?'Transaksi diubah':(fT==='in'?'Pemasukan ':'Pengeluaran ')+rp(n)+' tersimpan')+(oadm?' + admin '+rp(oadm):'');chk=fT==='out'?fA:''}
+    if(otip)add.push({id:id+'-tip',d,t:'out',n:otip,k:'Tip',m:mm,a:fA,c:'Tip '+(c||fK||''),ln:id});
+    msg=(editId?'Transaksi diubah':(fT==='in'?'Pemasukan ':'Pengeluaran ')+rp(n)+' tersimpan')+(oadm?' + admin '+rp(oadm):'')+(otip?' + tip '+rp(otip):'');chk=fT==='out'?fA:''}
   if(x){add.forEach(t=>t.x=true);chk='';msg+=' (saldo tidak berubah)'}
   mutate(msg,()=>{if(editId)removeTx(editId);add.forEach(t=>(K.tx[t.d.slice(0,7)]||=[]).push(t));if(fT!=='tf')K.set={...K.set,lastA:fA}});
   if(chk&&saldo(chk)<0)toast(msg+' · saldo '+akn(chk)+' jadi minus');
   resetTx();drawChips();$('tN').focus()};
 function editTx(id){let t=allTx().find(x=>x.id===id);if(!t)return;if(t.ln)t=allTx().find(x=>x.id===t.ln)||t;
   if(view!=='catat')go('catat');editId=t.id;fT=t.t;fK=t.k||'';fKman=true;fM=t.m||fM;fA=t.a||fA;
-  $('tX').checked=!!t.x;{const ch=allTx().find(x=>x.ln===t.id&&x.t==='out');$('tOAdm').value=t.t==='out'&&ch?ch.n.toLocaleString('id-ID'):''}
+  $('tX').checked=!!t.x;{const ch=k=>allTx().find(x=>x.ln===t.id&&x.t==='out'&&(k==='Tip'?x.k==='Tip':x.k!=='Tip')),a=ch('adm'),tp=ch('Tip');$('tOAdm').value=t.t==='out'&&a?a.n.toLocaleString('id-ID'):'';$('tOTip').value=t.t==='out'&&tp?tp.n.toLocaleString('id-ID'):''}
   if(t.t==='inv'){fIJ=t.j||'emas';$('tIG').value=t.g||'';$('tIK').value=String(t.kr||24);$('tIZ').checked=t.z!==false}
   if(t.t==='tf'){fFrom=t.a;fTo=t.b;$('tAdm').value=t.adm?t.adm.toLocaleString('id-ID'):''}
   $('tN').value=t.n.toLocaleString('id-ID');$('tC').value=t.c||'';$('tD').value=t.d;$('fTxH').textContent='Ubah transaksi';$('tCancel').hidden=false;
@@ -837,7 +841,7 @@ function renderZakat(keep){const E=K.set.emas||0,nis=85*E,useH=K.set.haul!==fals
 $('zPay').onclick=()=>{if(!zNow)return;const t={id:uid0(),d:today(),t:'out',n:zNow,k:'Zakat',m:'Transfer bank',c:'Zakat mal'};mutate('Pembayaran zakat dicatat',()=>(K.tx[t.d.slice(0,7)]||=[]).push(t))};
 
 /* ---------- keypad angka ---------- */
-const KPF=['tN','tOAdm','tAdm','kA','aN','zG'];let kpT=null,kpOff=null;
+const KPF=['tN','tOAdm','tOTip','tAdm','kA','aN','zG'];let kpT=null,kpOff=null;
 const kpMode=()=>{try{return localStorage.getItem(LS+'-kp')||'auto'}catch(e){return 'auto'}};
 const kpOn=()=>{const m=kpMode();return m==='on'||(m==='auto'&&matchMedia('(pointer:coarse)').matches)};
 $('kpSet').value=kpMode();$('kpSet').onchange=()=>{try{localStorage.setItem(LS+'-kp',$('kpSet').value)}catch(e){};kpApply();toast('Pengaturan keypad disimpan',true)};
