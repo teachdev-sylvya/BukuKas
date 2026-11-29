@@ -252,7 +252,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
 <div data-sub="dompet" hidden>
 <div class="pn">
   <h2 id="rkH">Rekap per dompet</h2>
-  <p class="hint" style="margin-top:-6px">Masuk/keluar = pemasukan &amp; pengeluaran. Saldo ± = perubahan saldo, sudah termasuk pindah dana &amp; investasi. Ketuk dompet untuk rincian.</p>
+  <p class="hint" style="margin-top:-6px">Masuk/keluar tiap dompet sudah termasuk pindah dompet. Saldo ± = perubahan saldo, termasuk investasi. Ketuk dompet untuk rincian.</p>
   <div class="rkl" id="rkT"></div>
   <div id="rkDet"></div>
 </div>
@@ -603,12 +603,14 @@ function range(ref){const d=pd(ref),y=d.getFullYear(),m=d.getMonth();
   return{s:y+'-01-01',e:y+'-12-31',l:'Tahun '+y,u:'tahun lalu'}}
 let rAcc='';try{rAcc=localStorage.getItem(LS+'-racc')||''}catch(e){}
 const accF=t=>!rAcc||t.a===rAcc||(t.t==='tf'&&t.b===rAcc);
+/* saat satu dompet dipilih, pindah dompet dihitung sebagai masuk/keluar dompet itu */
+const aug=l=>rAcc?l.map(t=>t.t!=='tf'?t:t.b===rAcc?{...t,t:'in',k:'Pindah dari '+akn(t.a)}:{...t,t:'out',k:'Pindah ke '+akn(t.b)}):l;
 $('rAcc').onchange=()=>{rAcc=$('rAcc').value;try{localStorage.setItem(LS+'-racc',rAcc)}catch(e){};rkSel='';render()};
 function buckets(r){const o=[];
   if(rM==='hari'||rM==='minggu'){const s=rM==='hari'?addD(r.s,-6):r.s;for(let i=0;i<7;i++){const x=addD(s,i);o.push({l:HARI[pd(x).getDay()].slice(0,3)+' '+pd(x).getDate(),s:x,e:x,f:fD(x),hl:rM==='hari'&&i===6})}}
   else if(rM==='bulan'){for(let x=r.s;x<=r.e;x=addD(x,1))o.push({l:String(pd(x).getDate()),s:x,e:x,f:fD(x)})}
   else{const y=r.s.slice(0,4);for(let i=0;i<12;i++){const mm=y+'-'+pad(i+1);o.push({l:BLN[i],s:mm+'-01',e:mm+'-31',f:BULAN[i]+' '+y})}}
-  return o.map(b=>{const l=inR(b.s,b.e).filter(accF);return{...b,i:tot(l,'in'),o:tot(l,'out')}})}
+  return o.map(b=>{const l=aug(inR(b.s,b.e).filter(accF));return{...b,i:tot(l,'in'),o:tot(l,'out')}})}
 const chg=(a,b,u)=>b?`<small>${a>=b?'▲':'▼'} ${Math.abs(Math.round((a-b)/b*100))}% dari ${u}</small>`:'';
 const DC=['#7b5cc7','#e0607e','#e3a51c','#3f9a62','#9d84e0','#2f9fb5','#f29b6b','#b7aed0'];
 const DCI=['#3f9a62','#2f9fb5','#7b5cc7','#e3a51c','#8cc68f','#9d84e0','#f29b6b','#b7aed0'];
@@ -641,7 +643,7 @@ document.querySelectorAll('.dn').forEach(w=>w.addEventListener('click',e=>{const
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(!b)return;dsel[b.dataset.cl]='';detail(b.dataset.cl)});
 let rkSel='',rkL=[];
 function rekap(l,lbl){rkL=l;$('rkH').textContent='Rekap per dompet · '+lbl;
-  const st=id=>{const o={i:0,o:0,ti:0,to:0,v:0,n:0};l.forEach(t=>{if(t.a===id){o.n++;if(t.t==='in')o.i+=t.n;else if(t.t==='out')o.o+=t.n;else if(t.t==='tf')o.to+=t.n;else if(t.t==='inv')o.v+=t.n}if(t.t==='tf'&&t.b===id){o.n++;o.ti+=t.n}});o.d=o.i-o.o+o.ti-o.to-o.v;return o};
+  const st=id=>{const o={i:0,o:0,ti:0,to:0,v:0,n:0};l.forEach(t=>{if(t.a===id){o.n++;if(t.t==='in')o.i+=t.n;else if(t.t==='out')o.o+=t.n;else if(t.t==='tf')o.to+=t.n;else if(t.t==='inv')o.v+=t.n}if(t.t==='tf'&&t.b===id){o.n++;o.ti+=t.n}});o.d=o.i-o.o+o.ti-o.to-o.v;o.i+=o.ti;o.o+=o.to;return o};
   const nb=v=>Math.round(Math.abs(v)).toLocaleString('id-ID'),mn=v=>v?nb(v):'–',dl=v=>`<b class="${v<0?'neg':''}" style="${v>0?'color:var(--in)':''}">${v>0?'+':v<0?'−':''}${v?nb(v):'–'}</b>`;
   const vals=(i,o,d)=>`<div class="v"><div><span>Masuk (Rp)</span><b style="color:var(--in)">${mn(i)}</b></div><div><span>Keluar (Rp)</span><b style="color:var(--out)">${mn(o)}</b></div><div><span>Saldo ± (Rp)</span>${d==null?'<b>–</b>':dl(d)}</div></div>`;
   let html='',G={i:0,o:0,d:0},any=false;
@@ -651,7 +653,8 @@ function rekap(l,lbl){rkL=l;$('rkH').textContent='Rekap per dompet · '+lbl;
     html+=rows.map(([a,o])=>{const ex=[o.ti?'pindah masuk '+rp(o.ti):'',o.to?'pindah keluar '+rp(o.to):'',o.v?'investasi '+rp(o.v):''].filter(Boolean).join(' · ');
       return `<div class="r ac${rkSel===a.id?' on':''}" data-rk="${esc(a.id)}"><div class="nm">${esc(a.nm)}</div>${ex?`<div class="ex">${ex}</div>`:''}${vals(o.i,o.o,o.d)}</div>`}).join('')});
   const un=l.filter(t=>(t.t==='in'||t.t==='out')&&!t.a);if(un.length){any=true;const ui=tot(un,'in'),uo=tot(un,'out');G.i+=ui;G.o+=uo;html+=`<div class="r gp"><div class="nm">Belum pilih dompet</div>${vals(ui,uo,null)}</div>`}
-  html+=any?`<div class="r tt"><div class="nm">Total semua dompet</div>${vals(G.i,G.o,G.d)}</div>`:'<div class="empty">Belum ada transaksi di periode ini.</div>';
+  const RI=tot(l,'in'),RO=tot(l,'out');
+  html+=any?`<div class="r tt"><div class="nm">Total semua dompet</div><div class="ex">pemasukan &amp; pengeluaran sebenarnya, tanpa pindah antar dompet</div>${vals(RI,RO,G.d)}</div>`:'<div class="empty">Belum ada transaksi di periode ini.</div>';
   $('rkT').innerHTML=html;rkDetail()}
 function rkDetail(){const a=K.akun.find(x=>x.id===rkSel);if(!a){$('rkDet').innerHTML='';return}
   const l=rkL.filter(t=>t.a===a.id||(t.t==='tf'&&t.b===a.id)).sort((x,y)=>y.d.localeCompare(x.d)),byD={};l.forEach(t=>(byD[t.d]||=[]).push(t));
@@ -669,22 +672,21 @@ function renderLap(){if(rAcc&&!K.akun.some(a=>a.id===rAcc))rAcc='';
   const r=range(rRef),l=inR(r.s,r.e).filter(accF),pr=range(shift(rRef,-1)),pl=inR(pr.s,pr.e).filter(accF),an=rAcc?' · '+akn(rAcc):'';
   $('rMode').innerHTML=MODES.map(([m,n])=>`<button class="chip${m===rM?' on':''}" data-m="${m}">${n}</button>`).join('');
   $('rLbl').textContent=r.l;r.l+=an;
-  const I=tot(l,'in'),O=tot(l,'out');
-  $('rKpi').innerHTML=`<div><span>Pemasukan</span><b style="color:var(--in)">${rp(I)}</b>${chg(I,tot(pl,'in'),r.u)}</div>
-   <div><span>Pengeluaran</span><b style="color:var(--out)">${rp(O)}</b>${chg(O,tot(pl,'out'),r.u)}${tot(l,'inv')?`<small style="display:block;color:var(--gold)">+ investasi ${rp(tot(l,'inv'))} (jadi aset)</small>`:''}</div>
+  const la=aug(l),pla=aug(pl),I=tot(la,'in'),O=tot(la,'out');
+  $('rKpi').innerHTML=`<div><span>Pemasukan</span><b style="color:var(--in)">${rp(I)}</b>${chg(I,tot(pla,'in'),r.u)}</div>
+   <div><span>Pengeluaran</span><b style="color:var(--out)">${rp(O)}</b>${chg(O,tot(pla,'out'),r.u)}${tot(l,'inv')?`<small style="display:block;color:var(--gold)">+ investasi ${rp(tot(l,'inv'))} (jadi aset)</small>`:''}</div>
    <div><span>Selisih</span><b>${rp(I-O)}</b><small>${I?Math.round(O/I*100)+'% pemasukan terpakai':l.length+' transaksi'}</small></div>`;
   if(rAcc){const ti=l.reduce((a,t)=>a+(t.t==='tf'&&t.b===rAcc?t.n:0),0),to=l.reduce((a,t)=>a+(t.t==='tf'&&t.a===rAcc?t.n:0),0);
-    if(ti||to)$('rKpi').insertAdjacentHTML('beforeend',`<div style="grid-column:1/-1"><span>Pindah dana ${esc(akn(rAcc))}</span><small>masuk ${rp(ti)} · keluar ${rp(to)} · saldo sekarang ${rp(saldo(rAcc))}</small></div>`)
-    else $('rKpi').insertAdjacentHTML('beforeend',`<div style="grid-column:1/-1"><span>Saldo ${esc(akn(rAcc))} sekarang</span><b>${rp(saldo(rAcc))}</b></div>`)}
+    $('rKpi').insertAdjacentHTML('beforeend',`<div style="grid-column:1/-1"><span>Saldo ${esc(akn(rAcc))} sekarang</span><b>${rp(saldo(rAcc))}</b>${ti||to?`<small>Termasuk pindah dompet: masuk ${rp(ti)} · keluar ${rp(to)}</small>`:''}</div>`)}
   $('rChH').textContent={hari:'7 hari terakhir',minggu:'Per hari dalam pekan',bulan:'Per tanggal',tahun:'Per bulan'}[rM];
   bk=buckets(r);draw();$('rCap').textContent='Ketuk batang untuk melihat angkanya.';
   $('rChH').textContent+=an;
   const bkr=bk.filter(b=>b.i||b.o),nb=v=>v?Math.round(v).toLocaleString('id-ID'):'–';
   $('rBkH').textContent=bkr.length?'Rincian '+({hari:'per hari',minggu:'per hari',bulan:'per tanggal',tahun:'per bulan'}[rM])+an:'';
   $('rBk').innerHTML=bkr.length?bkr.map(b=>`<div class="r${rM==='tahun'?' ac':''}" ${rM==='tahun'?`data-bm="${b.s}"`:''}><div class="nm">${esc(b.f)}</div><div class="v"><div><span>Masuk (Rp)</span><b style="color:var(--in)">${nb(b.i)}</b></div><div><span>Keluar (Rp)</span><b style="color:var(--out)">${nb(b.o)}</b></div><div><span>Selisih (Rp)</span><b class="${b.i-b.o<0?'neg':''}">${b.i-b.o<0?'−':''}${nb(Math.abs(b.i-b.o))}</b></div></div></div>`).join('')+`<div class="r tt"><div class="nm">Total ${esc(r.l)}</div><div class="v"><div><span>Masuk (Rp)</span><b style="color:var(--in)">${nb(I)}</b></div><div><span>Keluar (Rp)</span><b style="color:var(--out)">${nb(O)}</b></div><div><span>Selisih (Rp)</span><b class="${I-O<0?'neg':''}">${I-O<0?'−':''}${nb(Math.abs(I-O))}</b></div></div></div>`+(rM==='tahun'?'<p class="hint">Ketuk bulan untuk membuka laporan bulan itu.</p>':''):'';
-  const grp=(t,f)=>{const m={};l.filter(x=>t?x.t===t:x.t!=='tf'&&x.t!=='inv').forEach(x=>{const k=f(x);m[k]=(m[k]||0)+x.n});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const grp=(t,f)=>{const m={};la.filter(x=>t?x.t===t:x.t!=='tf'&&x.t!=='inv').forEach(x=>{const k=f(x);m[k]=(m[k]||0)+x.n});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
   const bars=(arr,c,emp)=>{const T=arr.reduce((a,x)=>a+x[1],0);return arr.length?arr.map(([k,v])=>`<div class="b"><div class="t"><span>${esc(k)} <span style="color:var(--mut)">${Math.round(v/T*100)}%</span></span><span>${rp(v)}</span></div><div class="tr"><div style="width:${v/arr[0][1]*100}%;background:${c}"></div></div></div>`).join(''):`<div class="empty">${emp}</div>`};
-  donut('o',grp('out',x=>x.k),r.l,l.filter(x=>x.t==='out'));donut('i',grp('in',x=>x.k),r.l,l.filter(x=>x.t==='in'));
+  donut('o',grp('out',x=>x.k),r.l,la.filter(x=>x.t==='out'));donut('i',grp('in',x=>x.k),r.l,la.filter(x=>x.t==='in'));
   rekap(l,r.l);
   const byD={};l.forEach(x=>(byD[x.d]||=[]).push(x));
   $('rList').innerHTML=Object.keys(byD).sort().reverse().map(d=>`<div class="day">${fD(d)}</div>`+byD[d].slice().reverse().map(t=>txRow(t,rAcc)).join('')).join('')||'<div class="empty">Belum ada transaksi di periode ini.</div>';renderTren();showSub()}
