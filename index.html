@@ -420,14 +420,14 @@ const fmtIn=el=>el.addEventListener('input',()=>{const n=num(el.value);el.value=
 const fD=s=>{const d=pd(s);return HARI[d.getDay()]+', '+d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear()};
 const uid0=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
-const KAT={out:[['Makan & minum','makan minum kopi jajan sarapan resto gofood grabfood shopeefood bakso nasi snack'],['Listrik','listrik pln token'],['Air','pdam palyja aetra tagihan air bayar air'],['Gas','gas lpg elpiji pgn'],['Belanja rumah','beras sayur pasar belanja minyak sabun indomaret alfamart galon telur ikan ayam daging'],['Transportasi','bensin bbm pertalite pertamax parkir tol ojek gojek krl busway servis motor mobil'],['Tagihan lain','iuran ipl bpjs wifi indihome sampah tagihan'],['Pulsa & internet','pulsa kuota data'],['Pendidikan & kuliah','spp kuliah ukt buku fotokopi print makalah sekolah les seminar'],['Kesehatan','obat dokter klinik apotek vitamin rumah sakit'],['Anak','anak susu popok mainan saku'],['Nafkah orang tua','ortu orang tua mertua ibu bapak mama papa umi abi'],['Sedekah & infaq','sedekah infaq infak wakaf donasi masjid kajian'],['Zakat','zakat'],['Olahraga','gym zumba trainer pt'],['Cicilan & hutang','cicilan kredit angsuran paylater kpr hutang'],['Biaya admin bank','admin biaya transfer bulanan materai'],['Pajak bank','pajak pph'],['Tip','tip tips tipping'],['Hotel & penginapan','hotel penginapan villa homestay airbnb traveloka tiket.com menginap resort'],['Pakaian & pribadi','baju gamis jilbab kerudung khimar skincare salon sepatu tas'],['Lainnya','']],
+const KAT={out:[['Makan & minum','makan minum kopi jajan sarapan resto gofood grabfood shopeefood bakso nasi snack'],['Listrik','listrik pln token'],['Air','pdam palyja aetra tagihan air bayar air'],['Gas','gas lpg elpiji pgn'],['Belanja rumah','beras sayur pasar belanja minyak sabun indomaret alfamart galon telur ikan ayam daging'],['Tol','tol etoll e-toll gerbang jalan tol'],['Transportasi','bensin bbm pertalite pertamax parkir ojek gojek krl busway servis motor mobil'],['Tagihan lain','iuran ipl bpjs wifi indihome sampah tagihan'],['Pulsa & internet','pulsa kuota data'],['Pendidikan & kuliah','spp kuliah ukt buku fotokopi print makalah sekolah les seminar'],['Kesehatan','obat dokter klinik apotek vitamin rumah sakit'],['Anak','anak susu popok mainan saku'],['Nafkah orang tua','ortu orang tua mertua ibu bapak mama papa umi abi'],['Sedekah & infaq','sedekah infaq infak wakaf donasi masjid kajian'],['Zakat','zakat'],['Olahraga','gym zumba trainer pt'],['Cicilan & hutang','cicilan kredit angsuran paylater kpr hutang'],['Biaya admin bank','admin biaya transfer bulanan materai'],['Pajak bank','pajak pph'],['Tip','tip tips tipping'],['Hotel & penginapan','hotel penginapan villa homestay airbnb traveloka tiket.com menginap resort'],['Pakaian & pribadi','baju gamis jilbab kerudung khimar skincare salon sepatu tas'],['Lainnya','']],
  in:[['Gaji Devy','gaji devy','Devy'],['Sertifikasi Devy','sertifikasi tpg','Devy'],['Insentif Devy','insentif tpp tukin tunjangan','Devy'],['Lainnya Devy','honor narasumber mentor pengawas panitia lembur devy','Devy'],
    ['Gaji Pak Akbar','gaji akbar suami','Pak Akbar'],['Bonus Pak Akbar','bonus akbar suami','Pak Akbar'],
    ['Hadiah / pemberian','hadiah thr kado dikasih pemberian','Lainnya'],['Usaha / jualan','jualan penjualan usaha order laba','Lainnya'],['Bunga bank','bunga giro','Lainnya'],['Investasi / bagi hasil','bagi hasil dividen investasi emas','Lainnya'],['Lainnya','','Lainnya']]};
 const MET=['Tunai','Transfer bank','QRIS','E-wallet'];
 const JEN=[['kas','Uang tunai',1],['bank','Tabungan bank',1],['ewallet','E-wallet',1],['emas','Emas / logam mulia',1],['perhiasan','Perhiasan emas',1],['haji','Tabungan haji',1],['invest','Deposito / investasi',1],['piutang','Piutang lancar',1],['properti','Rumah / tanah',0],['kendaraan','Kendaraan',0],['lain','Lainnya',0],['hutang','Hutang / cicilan',1]];
 const jn=j=>j==='dompet'?'Rekening & dompet':(JEN.find(x=>x[0]===j)||JEN.find(x=>x[0]==='lain'))[1];
-const AKD=[['tunai','Tunai (cash)','kas'],['bjb','BJB','bank'],['mandiri','Mandiri','bank'],['bca','BCA','bank'],['ovo','OVO','ewallet'],['shopeepay','ShopeePay','ewallet'],['gopay','GoPay','ewallet'],['isaku','i.saku','ewallet']].map(([id,nm,j])=>({id,nm,j,awal:0,tgl:'',z:true}));
+const AKD=[['tunai','Tunai (cash)','kas'],['bjb','BJB','bank'],['mandiri','Mandiri','bank'],['bca','BCA','bank'],['ovo','OVO','ewallet'],['shopeepay','ShopeePay','ewallet'],['gopay','GoPay','ewallet'],['isaku','i.saku','ewallet'],['emoney','E-money','ewallet']].map(([id,nm,j])=>({id,nm,j,awal:0,tgl:'',z:true}));
 const AJ={kas:'Uang tunai',bank:'Rekening bank',ewallet:'E-wallet'},AM={kas:'Tunai',bank:'Transfer bank',ewallet:'E-wallet'};
 
 /* ---------- data, simpan otomatis, undo ---------- */
@@ -435,7 +435,9 @@ const LS='bukukas-devy',GKEY=LS+'-gh',GFILE='bukukas-devy.json';
 const norm=v=>{const o={tx:{},aset:[],akun:JSON.parse(JSON.stringify(AKD)),set:{emas:2500000,haul:true},updatedAt:0};if(!v||typeof v!=='object')return o;
   if(Array.isArray(v.akun))o.akun=v.akun;
   if(v.tx&&typeof v.tx==='object')Object.entries(v.tx).forEach(([m,a])=>{if(/^\d{4}-\d{2}$/.test(m)&&Array.isArray(a)&&a.length)o.tx[m]=a});
-  if(Array.isArray(v.aset))o.aset=v.aset;o.set={...o.set,...(v.set||{})};o.updatedAt=+v.updatedAt||0;return o};
+  if(Array.isArray(v.aset))o.aset=v.aset;o.set={...o.set,...(v.set||{})};o.updatedAt=+v.updatedAt||0;
+  if(!o.set.addEmoney){if(!o.akun.some(a=>a.id==='emoney'))o.akun.push({id:'emoney',nm:'E-money',j:'ewallet',awal:0,tgl:'',z:true});o.set.addEmoney=1}
+  return o};
 let localOK=true,K;
 try{K=norm(JSON.parse(localStorage.getItem(LS)))}catch(e){K=norm(null);localOK=false}
 let gh={token:'',id:''};try{gh={...gh,...JSON.parse(localStorage.getItem(GKEY)||'{}')}}catch(e){}
@@ -544,7 +546,7 @@ const IJ=[['emas','Logam mulia'],['perhiasan','Perhiasan emas'],['invest','Depos
 $('tD').value=today();fmtIn($('tN'));fmtIn($('tAdm'));fmtIn($('tOAdm'));fmtIn($('tOTip'));
 const akChips=(sel,attr,skip)=>K.akun.filter(a=>a.id!==skip).map(a=>{const v=saldo(a.id);return `<button type="button" class="chip${a.id===sel?' on':''}" data-${attr}="${esc(a.id)}">${esc(a.nm)} <small class="${v<0?'neg':''}">${sh(v)}</small></button>`}).join('')||'<span class="hint">Tambahkan rekening di tab Dompet.</span>';
 function guess(){if(fKman||fT==='tf'||fT==='inv')return;const c=' '+$('tC').value.toLowerCase()+' ';
-  let hit=null,best=0;KAT[fT].forEach(([n,w])=>{if(!w)return;const sc=w.split(' ').filter(x=>c.includes(x.length<4?' '+x+' ':x)).length;if(sc>best){best=sc;hit=n}});fK=hit||'';drawChips()}
+  let hit=null,best=0;KAT[fT].forEach(([n,w])=>{if(!w)return;const sc=w.split(' ').filter(x=>c.includes(x.length<4?' '+x+' ':x)).length;if(sc>best){best=sc;hit=n}});fK=hit||'';if(!fAman){if(fK==='Tol'&&K.akun.some(a=>a.id==='emoney')){if(fA!=='emoney'){fA0=fA;fA='emoney'}}else if(fA0!=null){fA=fA0;fA0=null}}drawChips()}
 function drawChips(){
   $('tSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===fT));
   let lg='';$('tK').innerHTML=(KAT[fT]||[]).map(([n,,g])=>{const h=g&&g!==lg?`<div class="kg">${esc(g)}</div>`:'';lg=g||lg;return h+`<button type="button" class="chip${n===fK?' on':''}" data-k="${esc(n)}">${esc(n)}</button>`}).join('');
@@ -558,14 +560,15 @@ function drawChips(){
   $('tSave').textContent=(editId?'Simpan perubahan ':'Simpan ')+(inv?'investasi':tf?'pemindahan':fT==='in'?'pemasukan':'pengeluaran')}
 $('tIJ').onclick=e=>{const b=e.target.closest('button');if(!b)return;fIJ=b.dataset.ij;drawChips()};
 $('tIA').onclick=e=>{const b=e.target.closest('button');if(!b)return;fA=b.dataset.ia;drawChips()};
-$('tA').onclick=e=>{const b=e.target.closest('button');if(!b)return;fA=b.dataset.a;const a=K.akun.find(x=>x.id===fA);if(a)fM=AM[a.j]||fM;drawChips()};
+let fAman=false,fA0=null;
+$('tA').onclick=e=>{const b=e.target.closest('button');if(!b)return;fA=b.dataset.a;fAman=true;const a=K.akun.find(x=>x.id===fA);if(a)fM=AM[a.j]||fM;drawChips()};
 $('tFrom').onclick=e=>{const b=e.target.closest('button');if(!b)return;fFrom=b.dataset.fr;if(fTo===fFrom)fTo='';drawChips()};
 $('tTo').onclick=e=>{const b=e.target.closest('button');if(!b)return;fTo=b.dataset.to;drawChips()};
 $('tSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;fT=b.dataset.t;fKman=false;guess();drawChips()};
 $('tK').onclick=e=>{const b=e.target.closest('button');if(!b)return;fK=b.dataset.k;fKman=true;drawChips()};
 
 $('tC').oninput=guess;$('tD').onchange=()=>{$('tX').checked=($('tD').value||today())<today();render()};
-function resetTx(){$('tOAdm').value='';$('tOTip').value='';$('tIG').value='';$('tIZ').checked=true;if(fT==='inv')fT='out';$('tX').checked=($('tD').value||today())<today();editId=null;$('tN').value='';$('tC').value='';$('tAdm').value='';fFrom='';fTo='';if(fT==='tf')fT='out';fKman=false;fK='';$('fTxH').textContent='Catat transaksi';$('tCancel').hidden=true;$('fTx').classList.remove('edit-on');drawChips()}
+function resetTx(){fAman=false;fA0=null;$('tOAdm').value='';$('tOTip').value='';$('tIG').value='';$('tIZ').checked=true;if(fT==='inv')fT='out';$('tX').checked=($('tD').value||today())<today();editId=null;$('tN').value='';$('tC').value='';$('tAdm').value='';fFrom='';fTo='';if(fT==='tf')fT='out';fKman=false;fK='';$('fTxH').textContent='Catat transaksi';$('tCancel').hidden=true;$('fTx').classList.remove('edit-on');drawChips()}
 $('tCancel').onclick=resetTx;
 function removeTx(id){const root=(allTx().find(x=>x.id===id)||{}).ln||id;
   Object.keys(K.tx).forEach(m=>{K.tx[m]=K.tx[m].filter(x=>x.id!==root&&x.ln!==root);if(!K.tx[m].length)delete K.tx[m]})}
